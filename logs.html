@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Extension Logs Viewer</title>
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-hover: #1e3a8a;
+      --success: #059669;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --info: #0891b2;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 12px 0 rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 12px 28px 0 rgba(0, 0, 0, 0.12);
+      --shadow-xl: 0 20px 36px 0 rgba(0, 0, 0, 0.16);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      padding: 24px;
+      color: var(--text-primary);
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-width: none;
+      border-radius: 0;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1e40af 0%, #0891b2 100%);
+      color: #fff;
+      padding: 24px 32px;
+      flex-shrink: 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+
+    .header-info {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .badge strong {
+      font-weight: 700;
+      margin-inline-start: 4px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
+      padding: 18px 32px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+      flex-shrink: 0;
+    }
+
+    .filter-section,
+    .action-section {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .action-section { 
+      justify-content: flex-end;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+      border-color: var(--primary);
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: #fecaca;
+    }
+
+    input[type="text"], select {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+    }
+
+    input[type="text"] {
+      min-width: 320px;
+      flex: 1;
+    }
+
+    select {
+      min-width: 160px;
+    }
+
+    .logs-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .log-entry {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--info);
+      border-radius: 12px;
+      background: var(--surface);
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 200px 90px 1fr 120px;
+      gap: 14px;
+      align-items: start;
+      animation: slideIn 0.2s ease;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .log-entry:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+
+    .log-entry.INFO {
+      border-left-color: var(--info);
+    }
+
+    .log-entry.WARN {
+      border-left-color: var(--warning);
+      background: #fffbeb;
+    }
+
+    .log-entry.ERROR {
+      border-left-color: var(--danger);
+      background: #fef2f2;
+    }
+
+    .log-timestamp {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .log-level {
+      border-radius: 8px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      width: fit-content;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+
+    .log-level.INFO {
+      background: #dbeafe;
+      color: #0c4a6e;
+    }
+
+    .log-level.WARN {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .log-level.ERROR {
+      background: #fee2e2;
+      color: #742a2a;
+    }
+
+    .log-message {
+      color: var(--text-primary);
+      word-break: break-word;
+      line-height: 1.5;
+      font-size: 13px;
+    }
+
+    .log-rel {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: right;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .log-data {
+      grid-column: 1 / -1;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      padding: 10px;
+      font-family: "Courier New", monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+      max-height: 200px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 40px;
+      color: var(--text-muted);
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+
+    @media (max-width: 1200px) {
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      .action-section {
+        justify-content: flex-start;
+      }
+
+      .log-entry {
+        grid-template-columns: 1fr;
+      }
+
+      .log-rel {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Extension Logs Viewer</h1>
+      <div class="header-info">
+        <div class="badge">Total: <strong id="logCount">0</strong></div>
+        <div class="badge">Info: <strong id="infoCount">0</strong></div>
+        <div class="badge">Warn: <strong id="warnCount">0</strong></div>
+        <div class="badge">Error: <strong id="errorCount">0</strong></div>
+        <div class="badge">Auto Refresh: <strong id="autoRefreshState">ON</strong></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="filter-section">
+        <input type="text" id="searchInput" placeholder="Search message or JSON data...">
+        <select id="levelFilter">
+          <option value="">All Levels</option>
+          <option value="INFO">Info</option>
+          <option value="WARN">Warning</option>
+          <option value="ERROR">Error</option>
+        </select>
+        <button class="btn-secondary" id="toggleAutoRefreshBtn">Pause Auto Refresh</button>
+      </div>
+      <div class="action-section">
+        <button id="refreshLogsBtn" class="btn-secondary">Refresh</button>
+        <button id="exportJsonBtn" class="btn-primary">Export JSON</button>
+        <button id="exportCsvBtn" class="btn-primary">Export CSV</button>
+        <button id="exportTextBtn" class="btn-primary">Export TXT</button>
+        <button id="clearLogsBtn" class="btn-danger">Clear All</button>
+      </div>
+    </div>
+
+    <div class="logs-container" id="logsContainer">
+      <div class="empty-state">
+        <p>No logs yet. Logs will appear as you use the extension.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="logs.js"></script>
+</body>
+</html>

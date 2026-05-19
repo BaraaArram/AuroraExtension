@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "Aurora Arabic to English Auto Translator",
+  "version": "1.1.0",
+  "description": "Automatically translates Arabic names to English when entered in form fields",
+  
+  "permissions": [
+    "storage",
+    "identity",
+    "scripting",
+    "activeTab",
+    "downloads",
+    "alarms"
+  ],
+  
+  "host_permissions": [
+    "https://business.jawwalpay.ps/*",
+    "https://translate.googleapis.com/*",
+    "https://*.workers.dev/*",
+    "https://*/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  
+  "background": {
+    "service_worker": "background.js"
+  },
+  
+  "content_scripts": [
+    {
+      "matches": ["https://business.jawwalpay.ps/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Aurora Arabic to English Translator"
+  },
+  
+  "web_accessible_resources": [
+    {
+      "resources": ["logs.html", "logs.js"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+name: CI / Package Extension
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+
+jobs:
+  validate-and-package:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate JSON files
+        run: |
+          find . -name '*.json' -not -path './.git/*' -print0 | xargs -0 -n1 bash -c 'echo "Validating $0" && node -e "const fs=require(\"fs\"); JSON.parse(fs.readFileSync(process.argv[1], \"utf8\"));" "$0"'
+
+      - name: Install web-ext
+        run: npm install -g web-ext
+
+      - name: Run web-ext lint
+        run: web-ext lint --source-dir .
+
+      - name: Package extension ZIP
+        run: |
+          mkdir -p release
+          zip -r release/arabic-to-english-extension.zip manifest.json background.js content.js popup.html popup.js logs.html logs.js README.md
+
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: arabic-to-english-extension
+          path: release/arabic-to-english-extension.zip

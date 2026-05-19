@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aurora - مترجم الأسماء العربية</title>
+    <style>
+        :root {
+            --primary: #0d9488;
+            --primary-hover: #0f766e;
+            --success: #0891b2;
+            --danger: #dc2626;
+            --warning: #ca8a04;
+            --info: #2563eb;
+            --bg: #ecfeff;
+            --surface: #f0fdfa;
+            --surface-alt: #ecfeff;
+            --border: #99f6e4;
+            --text-primary: #0f172a;
+            --text-secondary: #155e75;
+            --text-muted: #0f766e;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 12px 0 rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 12px 28px 0 rgba(0, 0, 0, 0.12);
+            --shadow-xl: 0 20px 36px 0 rgba(0, 0, 0, 0.16);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 420px;
+            max-width: 100vw;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Cairo", "Noto Sans Arabic", sans-serif;
+            background:
+                radial-gradient(circle at 15% 10%, rgba(20, 184, 166, 0.20), transparent 45%),
+                radial-gradient(circle at 85% 15%, rgba(59, 130, 246, 0.18), transparent 40%),
+                linear-gradient(180deg, #ecfeff 0%, #e0f2fe 100%);
+            color: var(--text-primary);
+            padding: 0;
+            min-height: 600px;
+        }
+
+        .container {
+            background: rgba(240, 253, 250, 0.9);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            backdrop-filter: blur(5px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0f766e 0%, #06b6d4 50%, #2563eb 100%);
+            color: #fff;
+            padding: 16px 16px;
+            flex-shrink: 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            letter-spacing: -0.3px;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+
+        .catchphrase {
+            margin-top: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            padding: 3px 8px;
+            border-radius: 999px;
+        }
+
+        .body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+        }
+
+        .page-nav {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 4px;
+            margin-bottom: 10px;
+        }
+
+        .page-tab {
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--surface);
+            color: var(--text-secondary);
+            padding: 7px 4px;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            flex-direction: column;
+        }
+
+        .page-tab:hover {
+            border-color: #93c5fd;
+            color: var(--text-primary);
+        }
+
+        .page-tab.active {
+            background: linear-gradient(135deg, #0f766e 0%, #0284c7 100%);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .readonly-field {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 12px;
+            background: var(--surface);
+            color: var(--text-primary);
+            line-height: 1.45;
+            word-break: break-word;
+            min-height: 36px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-subtitle {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin: 10px 0 6px;
+            padding-bottom: 4px;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .json-preview-textarea {
+            width: 100%;
+            min-height: 180px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+            background: #0f172a;
+            color: #e2e8f0;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 11px;
+            line-height: 1.45;
+            resize: vertical;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .json-preview-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.2);
+        }
+
+        .shared-files-list {
+            background: var(--surface) !important;
+            border-color: var(--border) !important;
+        }
+
+        .shared-file-card {
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .shared-file-card:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .page-tab-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #334155;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .page-tab.active .page-tab-icon {
+            border-color: rgba(255, 255, 255, 0.32);
+            background: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+        }
+
+        .page-nav-hint {
+            margin: 2px 2px 10px;
+            font-size: 10px;
+            color: var(--text-muted);
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .page-screen {
+            display: none;
+            animation: slideDown 0.2s ease;
+        }
+
+        .page-screen.active {
+            display: block;
+        }
+
+        .section {
+            margin-bottom: 12px;
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        label {
+            display: block;
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .input-group {
+            margin-bottom: 10px;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 9px 10px;
+            font: inherit;
+            font-size: 12px;
+            background: var(--surface);
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(30, 64, 175, 0.1);
+            background: #fff;
+        }
+
+        input[type="text"]::placeholder,
+        textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: var(--shadow-sm);
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            flex: 1;
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface-alt);
+            border-color: var(--primary);
+        }
+
+        .btn-accent {
+            background: var(--success);
+            color: #fff;
+            box-shadow: var(--shadow-sm);
+            flex: 1;
+        }
+
+        .btn-accent:hover {
+            background: #047857;
+        }
+
+        .btn-small {
+            padding: 7px 10px;
+            font-size: 12px;
+            flex: 0;
+        }
+
+        .status-message {
+            display: none;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            border-radius: 10px;
+            font-size: 12px;
+            padding: 10px 12px;
+            margin-top: 10px;
+            border: 1px solid transparent;
+            animation: slideDown 0.2s ease;
+        }
+
+        .status-message.success {
+            display: block;
+            background: #d1fae5;
+            color: #047857;
+            border-color: #a7f3d0;
+        }
+
+        .status-message.error {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+            border-color: #fecaca;
+        }
+
+        .status-message.info {
+            display: block;
+            background: #cffafe;
+            color: #0c4a6e;
+            border-color: #a5f3fc;
+        }
+
+        .output-box {
+            display: none;
+            margin-top: 10px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px;
+            background: var(--surface);
+            animation: slideDown 0.2s ease;
+        }
+
+        .output-box strong {
+            display: block;
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        #translatedOutput {
+            margin: 6px 0 10px;
+            font-size: 18px;
+            color: var(--primary);
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            direction: ltr;
+            text-align: left;
+            word-break: break-word;
+        }
+
+        .quick-chip-list {
+            margin-top: 6px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .quick-chip {
+            background: #dbeafe;
+            border: 1px solid #93c5fd;
+            color: #1e40af;
+            border-radius: 999px;
+            padding: 4px 8px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .quick-chip:hover {
+            background: #bfdbfe;
+            border-color: #60a5fa;
+            transform: translateY(-0.5px);
+        }
+
+        #customTranslationsContainer {
+            max-height: 140px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px;
+            background: var(--surface);
+        }
+
+        .translation-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 7px;
+            border-radius: 7px;
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            margin-bottom: 4px;
+            font-size: 11px;
+            transition: all 0.15s ease;
+        }
+
+        .translation-item:hover {
+            background: #fff;
+            border-color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .translation-item-text {
+            flex: 1;
+            overflow-wrap: anywhere;
+            color: var(--text-primary);
+        }
+
+        .translation-item-delete {
+            padding: 4px 6px;
+            border-radius: 6px;
+            border: none;
+            background: #fee2e2;
+            color: var(--danger);
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .translation-item-delete:hover {
+            background: #fecaca;
+        }
+
+        .settings {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            background: var(--surface);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin: 10px 0;
+            padding: 8px;
+            border-radius: 8px;
+            transition: all 0.15s ease;
+        }
+
+        .checkbox-group:hover {
+            background: var(--surface-alt);
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            flex: 1;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .version {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 8px;
+            padding-bottom: 8px;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        .lookup-activity {
+            margin-top: 8px;
+            border: 1px dashed var(--border);
+            border-radius: 8px;
+            padding: 8px 10px;
+            background: var(--surface);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .lookup-activity-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: none;
+            margin: 0;
+            letter-spacing: 0;
+        }
+
+        .lookup-spinner {
+            width: 12px;
+            height: 12px;
+            border: 2px solid #bfdbfe;
+            border-top-color: #1e40af;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+
+        .lookup-pill {
+            font-size: 10px;
+            font-weight: 700;
+            border-radius: 999px;
+            padding: 3px 8px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--text-secondary);
+        }
+
+        .lookup-pill.scanning {
+            background: #dbeafe;
+            color: #1e40af;
+            border-color: #93c5fd;
+        }
+
+        .lookup-pill.found {
+            background: #d1fae5;
+            color: #047857;
+            border-color: #a7f3d0;
+        }
+
+        .lookup-pill.not-found {
+            background: #fef3c7;
+            color: #92400e;
+            border-color: #fde68a;
+        }
+
+        .lookup-pill.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-color: #fecaca;
+        }
+
+        .lookup-activity-details {
+            margin-top: 6px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 8px;
+            line-height: 1.4;
+            direction: rtl;
+            text-align: right;
+        }
+
+        .lookup-activity-details.error {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #991b1b;
+        }
+
+        .lookup-section {
+            background: linear-gradient(180deg, #ecfeff 0%, #f0fdfa 100%);
+            border-color: #99f6e4;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+
+        .lookup-hero {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+            align-items: center;
+            padding: 12px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #0f766e 0%, #06b6d4 55%, #1d4ed8 100%);
+            color: #fff;
+            margin-bottom: 12px;
+        }
+
+        .lookup-hero h3 {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .lookup-hero p {
+            font-size: 12px;
+            opacity: 0.92;
+            line-height: 1.5;
+        }
+
+        .lookup-hero-badge {
+            padding: 8px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .button-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .button-stack .button-group {
+            margin-top: 0;
+        }
+
+        .btn-ghost {
+            background: #ecfeff;
+            color: #155e75;
+            border: 1px solid #a5f3fc;
+            flex: 1;
+        }
+
+        .btn-ghost:hover {
+            background: #cffafe;
+            border-color: #67e8f9;
+        }
+
+        .helper-text {
+            margin-top: -2px;
+            margin-bottom: 8px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .lookup-bridge-strip {
+            margin: 8px 0 10px;
+            border: 1px dashed #93c5fd;
+            border-radius: 10px;
+            background: #eff6ff;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .lookup-bridge-summary {
+            font-size: 11px;
+            color: #1e3a8a;
+            line-height: 1.4;
+        }
+
+        .lookup-user-card {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .lookup-user-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .lookup-user-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.4;
+        }
+
+        .lookup-user-meta {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .lookup-user-status {
+            padding: 5px 9px;
+            border-radius: 999px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .lookup-data-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .lookup-data-item {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 10px;
+            background: var(--surface-alt);
+            min-width: 0;
+        }
+
+        .lookup-data-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .lookup-data-value {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .lookup-sources-item {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, rgba(15, 118, 110, 0.1) 0%, rgba(2, 132, 199, 0.1) 100%);
+        }
+
+        .lookup-sources-value {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .db-source-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 0.2px;
+        }
+
+        .db-source-badge.primary-db {
+            background: #dbeafe;
+            color: #0c4a6e;
+            border: 1px solid #93c5fd;
+        }
+
+        .db-source-badge.extra-db {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+
+        .lookup-debug-item {
+            grid-column: 1 / -1;
+            background: rgba(255, 255, 255, 0.92);
+        }
+
+        .lookup-debug-value {
+            white-space: pre-line;
+            color: #0b3c5d;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .lookup-raw-details {
+            border-top: 1px solid var(--border);
+            padding-top: 8px;
+        }
+
+        .lookup-raw-details summary {
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .lookup-raw-details pre {
+            margin-top: 8px;
+            font-size: 11px;
+            white-space: pre-wrap;
+            direction: ltr;
+            text-align: left;
+            background: #0f172a;
+            color: #e2e8f0;
+            border-radius: 10px;
+            padding: 10px;
+            max-height: 180px;
+            overflow: auto;
+        }
+
+        .lookup-actions-note {
+            font-size: 11px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .bridge-setup-card {
+            margin: 10px 0 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(6px);
+        }
+
+        .bridge-setup-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .bridge-setup-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .bridge-health-badge {
+            border-radius: 999px;
+            padding: 4px 9px;
+            font-size: 10px;
+            font-weight: 700;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--text-secondary);
+        }
+
+        .bridge-health-badge.healthy {
+            background: #d1fae5;
+            color: #047857;
+            border-color: #a7f3d0;
+        }
+
+        .bridge-health-badge.offline {
+            background: #fee2e2;
+            color: #991b1b;
+            border-color: #fecaca;
+        }
+
+        .bridge-health-badge.checking {
+            background: #dbeafe;
+            color: #1d4ed8;
+            border-color: #93c5fd;
+        }
+
+        .bridge-setup-text {
+            font-size: 11px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .bridge-step-list {
+            display: grid;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .bridge-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            border: 1px solid transparent;
+            border-radius: 10px;
+            padding: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .bridge-step-index {
+            width: 18px;
+            height: 18px;
+            border-radius: 999px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-size: 10px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .bridge-step-status {
+            margin-inline-start: auto;
+            font-size: 10px;
+            font-weight: 700;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--text-secondary);
+            padding: 2px 7px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .bridge-step.pending {
+            background: #f8fafc;
+            border-color: var(--border);
+        }
+
+        .bridge-step.active {
+            background: #eff6ff;
+            border-color: #93c5fd;
+            color: #1e3a8a;
+        }
+
+        .bridge-step.active .bridge-step-index {
+            background: #bfdbfe;
+            color: #1d4ed8;
+        }
+
+        .bridge-step.done {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #065f46;
+        }
+
+        .bridge-step.done .bridge-step-index {
+            background: #34d399;
+            color: #ffffff;
+        }
+
+        .bridge-step.done .bridge-step-status {
+            background: #d1fae5;
+            color: #047857;
+            border-color: #a7f3d0;
+        }
+
+        .bridge-workflow-hint {
+            margin-top: 6px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 8px;
+        }
+
+        .mode-toggle-group {
+            display: flex;
+            gap: 3px;
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 3px;
+            margin-bottom: 8px;
+        }
+
+        .mode-toggle-btn {
+            flex: 1;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mode-toggle-btn:hover {
+            background: rgba(30, 64, 175, 0.06);
+            color: var(--text-primary);
+            transform: none;
+            box-shadow: none;
+        }
+
+        .mode-toggle-btn.active {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .mode-toggle-btn.active:hover {
+            background: var(--primary-hover);
+            transform: none;
+        }
+
+        .mode-badge {
+            font-size: 11px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-weight: 700;
+            text-align: center;
+            width: fit-content;
+            margin: 0 auto;
+        }
+
+        .mode-badge.mode-local {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #93c5fd;
+        }
+
+        .mode-badge.mode-cloud {
+            background: #d1fae5;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+        }
+
+        .advanced-settings {
+            margin-top: 10px;
+            border-top: 1px dashed var(--border);
+            padding-top: 10px;
+        }
+
+        .advanced-settings summary {
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .command-panel {
+            display: none;
+            margin-top: 8px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 8px;
+            animation: slideDown 0.2s ease;
+        }
+
+        .command-panel.visible {
+            display: block;
+        }
+
+        .command-panel-title {
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #bae6fd;
+        }
+
+        .command-panel textarea {
+            width: 100%;
+            min-height: 64px;
+            resize: vertical;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            background: #020617;
+            color: #e2e8f0;
+            padding: 8px;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 11px;
+            line-height: 1.5;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .command-panel-help {
+            margin-top: 6px;
+            font-size: 10px;
+            color: #93c5fd;
+            line-height: 1.5;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5) !important;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: var(--shadow-xl);
+            animation: modalSlideUp 0.3s ease;
+        }
+
+        @keyframes modalSlideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            background: none !important;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            color: var(--text-muted);
+            transition: color 0.2s ease;
+            box-shadow: none !important;
+            transform: none !important;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+            transform: none !important;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            background: var(--surface-alt);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+
+        .tab-button.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Aurora Translator | مترجم الأسماء العربية</h1>
+            <p class="subtitle">ترجمة أسرع وأدق للأسماء في النماذج</p>
+            <span class="catchphrase">Aurora</span>
+        </div>
+
+        <div class="body">
+            <div class="page-nav" role="tablist" aria-label="Popup sections">
+                <button class="page-tab active" type="button" data-page-target="lookup">
+                    <span class="page-tab-icon">L</span>
+                    <span>بحث</span>
+                </button>
+                <button class="page-tab" type="button" data-page-target="bridge">
+                    <span class="page-tab-icon">B</span>
+                    <span>الجسر</span>
+                </button>
+                <button class="page-tab" type="button" data-page-target="translate">
+                    <span class="page-tab-icon">T</span>
+                    <span>ترجمة</span>
+                </button>
+                <button class="page-tab" type="button" data-page-target="custom">
+                    <span class="page-tab-icon">C</span>
+                    <span>مخصص</span>
+                </button>
+                <button class="page-tab" type="button" data-page-target="json">
+                    <span class="page-tab-icon">J</span>
+                    <span>JSON</span>
+                </button>
+                <button class="page-tab" type="button" data-page-target="settings">
+                    <span class="page-tab-icon">S</span>
+                    <span>إعدادات</span>
+                </button>
+            </div>
+            <div class="page-nav-hint">اختصارات سريعة: Alt+1 … Alt+6 للتنقل بين الصفحات (1 بحث، 2 جسر، … 6 إعدادات)</div>
+
+            <div id="statusMessage" class="status-message" role="status" aria-live="polite"></div>
+
+            <div class="page-screen active" data-page="lookup">
+            <div class="section lookup-section">
+                <div class="section-title">بحث المستخدم بالهوية</div>
+
+                <div class="lookup-hero">
+                    <div>
+                        <h3>ابحث ثم راجع ثم احقن في الصفحة</h3>
+                        <p>أدخل رقم الهوية في الأعلى، اجلب السجل من الجسر المحلي، ثم راجع البيانات قبل تعبئتها في الصفحة النشطة.</p>
+                    </div>
+                    <div class="lookup-hero-badge">Local Bridge</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="lookupIdInput">رقم الهوية</label>
+                    <input type="text" id="lookupIdInput" placeholder="مثال: 802373563" autofocus>
+                </div>
+
+                <p class="helper-text">هذه هي نقطة البداية الأساسية. بعد الجلب ستظهر بطاقة المستخدم هنا مع زر حقن مباشر في الصفحة.</p>
+
+                <div class="lookup-bridge-strip">
+                    <div class="lookup-bridge-summary" id="lookupBridgeSummary">حالة الجسر: غير معروف</div>
+                    <button class="btn-secondary" id="openBridgeSetupBtn" type="button">إعدادات الجسر</button>
+                </div>
+
+                <div class="button-stack">
+                    <div class="button-group">
+                        <button class="btn-primary" id="lookupUserBtn" type="button">
+                            <span id="lookupBtnText">جلب المستخدم</span>
+                        </button>
+                        <button class="btn-ghost" id="injectUserBtn" type="button" disabled>حقن البيانات في الصفحة</button>
+                    </div>
+                </div>
+
+                <div class="lookup-activity" id="lookupActivityBox">
+                    <p class="lookup-activity-label" id="lookupActivityText">
+                        <span class="lookup-spinner" id="lookupActivitySpinner"></span>
+                        جاهز للبحث
+                    </p>
+                    <span class="lookup-pill" id="lookupResultPill">Idle</span>
+                </div>
+                <div class="lookup-activity-details" id="lookupActivityDetails">أدخل الهوية ثم اضغط جلب المستخدم</div>
+
+                <div class="checkbox-group" style="margin-top: 8px;">
+                    <label for="autoFillAfterLookup">تعبئة الصفحة تلقائيا بعد الجلب</label>
+                    <input type="checkbox" id="autoFillAfterLookup" checked>
+                </div>
+
+                <div id="lookupOutputBox" class="output-box">
+                    <strong>بيانات المستخدم</strong>
+                    <div class="lookup-user-card">
+                        <div class="lookup-user-header">
+                            <div>
+                                <div class="lookup-user-name" id="lookupUserName">لا توجد نتيجة بعد</div>
+                                <div class="lookup-user-meta" id="lookupUserMeta">سيظهر هنا اسم المستخدم والهوية بعد الجلب.</div>
+                            </div>
+                            <div class="lookup-user-status" id="lookupUserStatus">جاهز</div>
+                        </div>
+                        <div class="lookup-data-grid" id="lookupDataGrid"></div>
+                        <div class="lookup-actions-note" id="lookupActionsNote">بعد العثور على السجل يمكنك حقنه في الصفحة الحالية من الزر أعلاه.</div>
+                        <details class="lookup-raw-details">
+                            <summary>عرض JSON الخام</summary>
+                            <pre id="lookupOutput"></pre>
+                        </details>
+                    </div>
+                </div>
+            </div>
+
+            </div>
+
+            <div class="page-screen" data-page="bridge">
+
+            <div class="section" style="padding: 10px 12px; margin-bottom: 10px;">
+                <div style="font-size: 11px; font-weight: 700; color: var(--text-secondary); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.3px;">وضع الاتصال بقاعدة البيانات</div>
+                <div class="mode-toggle-group">
+                    <button class="mode-toggle-btn active" id="modeLocalBtn" type="button">
+                        <span>محلي</span>
+                        <span style="font-size: 10px; font-weight: 500; opacity: 0.85;">PowerShell Bridge</span>
+                    </button>
+                    <button class="mode-toggle-btn" id="modeCloudBtn" type="button">
+                        <span>عن بعد</span>
+                        <span style="font-size: 10px; font-weight: 500; opacity: 0.85;">Access API</span>
+                    </button>
+                </div>
+                <div class="mode-badge mode-local" id="modeBadge">الوضع الحالي: محلي (Local)</div>
+            </div>
+
+            <div id="localBridgePanel">
+            <div class="section lookup-section">
+                <div class="section-title">الجسر المحلي (PowerShell)</div>
+
+                <div class="bridge-setup-card" style="margin-top: 0;">
+                    <div class="bridge-setup-header">
+                        <div class="bridge-setup-title">تشغيل الجسر المحلي</div>
+                        <span class="bridge-health-badge" id="bridgeHealthBadge">غير معروف</span>
+                    </div>
+                    <div class="bridge-setup-text" id="bridgeHealthText">الإضافة ستفحص الجسر تلقائيا. إذا لم يكن يعمل، جهّز الإعدادات ثم انسخ أمر التشغيل.</div>
+                    <div class="bridge-step-list">
+                        <div class="bridge-step pending" id="bridgeStepSetup">
+                            <span class="bridge-step-index">1</span>
+                            <span>اضغط <strong>تجهيز سريع</strong> لإنشاء Token وحفظ الإعدادات الافتراضية.</span>
+                            <span class="bridge-step-status" id="bridgeStepSetupStatus">بانتظار</span>
+                        </div>
+                        <div class="bridge-step pending" id="bridgeStepRun">
+                            <span class="bridge-step-index">2</span>
+                            <span>اضغط <strong>نسخ أمر التشغيل</strong> ثم نفّذه في PowerShell.</span>
+                            <span class="bridge-step-status" id="bridgeStepRunStatus">بانتظار</span>
+                        </div>
+                        <div class="bridge-step pending" id="bridgeStepConnected">
+                            <span class="bridge-step-index">3</span>
+                            <span>اضغط <strong>فحص الاتصال</strong>. عند ظهور <strong>متصل</strong> ابدأ البحث مباشرة.</span>
+                            <span class="bridge-step-status" id="bridgeStepConnectedStatus">بانتظار</span>
+                        </div>
+                    </div>
+                    <div class="bridge-workflow-hint" id="bridgeWorkflowHint">الخطوة الحالية: 1 من 3</div>
+                    <div class="button-stack">
+                        <div class="button-group">
+                            <button class="btn-secondary" id="bridgeQuickSetupBtn" type="button">تجهيز سريع</button>
+                            <button class="btn-secondary" id="checkBridgeBtn" type="button">فحص الاتصال</button>
+                        </div>
+                        <div class="button-group">
+                            <button class="btn-ghost" id="copyBridgeCommandBtn" type="button">نسخ أمر التشغيل</button>
+                            <button class="btn-secondary" id="toggleBridgeCommandPanelBtn" type="button">عرض الأمر</button>
+                        </div>
+                    </div>
+
+                    <div class="command-panel" id="bridgeCommandPanel">
+                        <div class="command-panel-title">أمر التشغيل (PowerShell)</div>
+                        <textarea id="bridgeCommandPreview" readonly spellcheck="false"></textarea>
+                        <div class="button-group" style="margin-top: 6px;">
+                            <button class="btn-ghost" id="copyBridgeCommandFromPanelBtn" type="button">نسخ من هنا</button>
+                        </div>
+                        <div class="command-panel-help">إذا لم يعمل النسخ التلقائي، حدّد النص أعلاه يدويا وانسخه ثم شغّله في PowerShell.</div>
+                    </div>
+                </div>
+
+                <details class="advanced-settings" id="advancedBridgeSettings">
+                    <summary>إعدادات متقدمة</summary>
+                    <div class="input-group">
+                        <label for="bridgeWorkspaceInput">مسار مشروع الجسر</label>
+                        <input type="text" id="bridgeWorkspaceInput" value="c:\Projects\English ext" placeholder="مثال: c:\Projects\English ext">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="lookupTableInput">اسم الجدول</label>
+                        <input type="text" id="lookupTableInput" value="Sgaza">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="lookupIdColumnInput">اسم عمود الهوية</label>
+                        <input type="text" id="lookupIdColumnInput" value="الهوية">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="bridgeTokenInput">رمز الجسر (Token)</label>
+                        <input type="text" id="bridgeTokenInput" value="bridge-test-token" placeholder="Paste bridge token from PowerShell">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="bridgePortInput">منفذ الجسر</label>
+                        <input type="text" id="bridgePortInput" value="8765">
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn-secondary" id="saveBridgeSettingsBtn" type="button">حفظ إعدادات الجسر</button>
+                    </div>
+                </details>
+            </div>
+            </div>
+
+            <div id="cloudWorkerPanel" style="display: none;">
+            <div class="section">
+                <div class="section-title">البحث عن المستخدمين في الوضع البعيد</div>
+                <div class="input-group">
+                    <label for="accessApiUrlInput">رابط نشر Fly API لـ Access API</label>
+                    <input type="text" id="accessApiUrlInput" placeholder="https://access-api.fly.dev">
+                </div>
+                <div class="input-group">
+                    <label for="accessApiKeyInput">مفتاح API الخاص بـ Access API</label>
+                    <input type="password" id="accessApiKeyInput" placeholder="مفتاح ACCESS_API_KEY من نشر Fly API">
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; margin-top: 6px;">
+                    <span class="bridge-health-badge" id="accessApiHealthBadge">غير معروف</span>
+                    <span style="font-size: 11px; color: var(--text-secondary);" id="accessApiHealthText">اضغط فحص الاتصال للتحقق من رابط نشر Fly API وخاصية /health</span>
+                </div>
+                <div class="button-group" style="margin-bottom: 8px; gap: 8px;">
+                    <button class="btn-secondary" id="checkAccessApiBtn" type="button">فحص اتصال Fly API</button>
+                    <button class="btn-secondary" id="saveAccessApiSettingsBtn" type="button">حفظ إعدادات Fly API</button>
+                </div>
+                <div class="help-text" style="font-size: 11px; margin-top: 6px; color: var(--text-muted);">أدخل رابط النشر الأساسي لـ Fly Access API فقط، بدون مسار /health أو /user. مثال: https://access-api.fly.dev</div>
+            </div>
+            </div>
+            </div>
+
+            <div class="page-screen" data-page="json">
+                <div class="section" id="workerStoragePanel">
+                    <div class="section-title">إدارة الملفات المشتركة</div>
+                    <div class="help-text" style="font-size: 11px; margin-bottom: 12px; color: var(--text-muted);">يمكن حفظ ملفات JSON محليًا داخل إعدادات الامتداد، أو عبر خادم JSON Storage بعيد (Cloudflare Worker أو Fly).</div>
+                    <div class="section-subtitle">إعدادات خادم JSON Storage</div>
+                    <div class="input-group">
+                        <label for="cloudflareWorkerUrlInput">رابط خادم JSON Storage</label>
+                        <input type="text" id="cloudflareWorkerUrlInput" placeholder="https://json-store-api.fly.dev">
+                    </div>
+                    <div class="input-group">
+                        <label for="cloudflareWorkerKeyInput">مفتاح API</label>
+                        <input type="password" id="cloudflareWorkerKeyInput" placeholder="مفتاح API من إعدادات الخادم">
+                    </div>
+                    <div class="button-group" style="margin-bottom: 12px; gap: 8px;">
+                        <button class="btn-secondary" id="checkWorkerHealthBtn" type="button">فحص صحة الخادم</button>
+                        <button class="btn-secondary" id="saveWorkerSettingsBtn" type="button">حفظ إعدادات التخزين</button>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; margin-top: 6px;">
+                        <span class="bridge-health-badge" id="workerHealthBadgeJson">غير معروف</span>
+                        <span style="font-size: 11px; color: var(--text-secondary);" id="workerHealthTextJson">اضغط فحص صحة الخادم للتحقق من الاتصال</span>
+                    </div>
+                    <div class="section-subtitle">ربط الجهاز</div>
+                    <div class="help-text" style="font-size: 11px; margin-bottom: 12px; color: var(--text-muted);">كل جهاز يحصل على معرف ثابت وملف JSON خاص به على الخادم. اختر اسم مستخدم ثم اضغط ربط الجهاز قبل الحفظ أو المزامنة.</div>
+                    <div class="input-group">
+                        <label for="deviceIdLabel">معرف الجهاز</label>
+                        <div class="readonly-field" id="deviceIdLabel">جارٍ التعيين...</div>
+                    </div>
+                    <div class="input-group">
+                        <label for="deviceUsernameInput">اسم المستخدم على هذا الجهاز</label>
+                        <input type="text" id="deviceUsernameInput" placeholder="مثال: أحمد — مكتب 3">
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                        <span class="bridge-health-badge" id="deviceLinkBadge">غير مربوط</span>
+                        <span style="font-size: 11px; color: var(--text-secondary);" id="deviceLinkText">أدخل اسم المستخدم واضغط ربط الجهاز</span>
+                    </div>
+                    <div class="button-group" style="margin-bottom: 12px; gap: 8px; flex-wrap: wrap;">
+                        <button class="btn-primary" id="linkDeviceBtn" type="button">ربط الجهاز بالخادم</button>
+                    </div>
+                    <div class="section-subtitle">التخزين والمشاركة</div>
+                    <div class="help-text" style="font-size: 11px; margin-bottom: 12px; color: var(--text-muted);">يمكنك حفظ/تحميل ملفك إلى الخادم البعيد، أو استخدام التخزين المحلي كنسخة بديلة. اضغط تحميل لفتح ملف من الخادم أو من التخزين المحلي.</div>
+                    <div class="button-group" style="margin-bottom: 12px; gap: 8px; flex-wrap: wrap;">
+                        <button class="btn-secondary" id="refreshSharedFilesBtn" type="button">تحميل قائمة الملفات</button>
+                        <button class="btn-secondary" id="syncMyCloudFileBtn" type="button">حفظ ملفي الآن</button>
+                    </div>
+                    <div class="section-subtitle">ملف المستخدم الحالي</div>
+                    <div class="input-group">
+                        <label>معرف المستخدم</label>
+                        <div class="readonly-field" id="jsonOwnerKeyLabel">لم يتم تعيينه بعد</div>
+                    </div>
+                    <div class="input-group">
+                        <label>اسم العرض</label>
+                        <div class="readonly-field" id="jsonOwnerDisplayNameLabel">-</div>
+                    </div>
+                    <div class="input-group">
+                        <label>البريد الإلكتروني</label>
+                        <div class="readonly-field" id="jsonOwnerEmailLabel">-</div>
+                    </div>
+                    <div class="input-group">
+                        <label>آخر تحديث</label>
+                        <div class="readonly-field" id="jsonFileUpdatedLabel">---</div>
+                    </div>
+                    <div class="input-group">
+                        <label>عدد الترجمات</label>
+                        <div class="readonly-field" id="jsonFileEntriesLabel">0</div>
+                    </div>
+                    <div class="button-group" style="margin-bottom: 12px; gap: 8px; flex-wrap: wrap;">
+                        <button class="btn-secondary" id="loadMyCloudFileBtn" type="button">تحميل ملفي</button>
+                        <button class="btn-secondary" id="saveMyCloudFileBtn" type="button">حفظ ملفي</button>
+                        <button class="btn-secondary" id="deleteMyCloudFileBtn" type="button">حذف ملفي</button>
+                    </div>
+                    <div class="input-group">
+                        <label for="superfileOwnerKeyInput">ربط Superfile</label>
+                        <input type="text" id="superfileOwnerKeyInput" placeholder="أدخل ownerKey الخاص بـ Superfile أو اتركه 'superfile'">
+                    </div>
+                    <div class="button-group" style="margin-bottom: 12px; gap: 8px; flex-wrap: wrap;">
+                        <button class="btn-secondary" id="linkSuperfileBtn" type="button">ربط Superfile</button>
+                        <button class="btn-secondary" id="syncSuperfileBtn" type="button">تحديث من Superfile</button>
+                    </div>
+                    <div class="input-group" style="margin-top: 8px;">
+                        <label for="superfileLinkField">رابط Superfile</label>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <input type="text" id="superfileLinkField" class="readonly-field" readonly aria-readonly="true">
+                            <button class="btn-secondary btn-small" id="copySuperfileLinkBtn" type="button">نسخ</button>
+                        </div>
+                    </div>
+                    <div class="readonly-field" id="linkedSuperfileLabel">لم يتم ربط Superfile</div>
+                    <div class="help-text" style="font-size: 11px; margin-bottom: 12px; color: var(--text-muted);">يمكنك ربط ملف Superfile مركزي لكي يتم استيراد الترجمات المشتركة وإبقاؤها متزامنة مع ملفك.</div>
+                    <div class="help-text" style="font-size: 11px; margin-bottom: 12px; color: var(--text-muted);">يمكنك أيضًا فتح ملفات مستخدمين آخرين لمقارنتها أو تحريرها يدويًا.</div>
+                    <div class="section-subtitle">ملفات المستخدمين المشتركة</div>
+                    <div id="sharedFilesList" class="shared-files-list" style="margin-top: 10px; max-height: 220px; overflow-y: auto; border-radius: 8px; padding: 8px;"></div>
+                    <div class="section-subtitle" style="margin-top: 14px;">ملف محدد</div>
+                    <div class="input-group">
+                        <label>معلومات الملف المحدد</label>
+                        <div class="readonly-field" id="jsonSelectedFileDetails">لم يتم تحديد ملف بعد</div>
+                    </div>
+                    <textarea id="jsonSelectedFilePreview" class="json-preview-textarea" spellcheck="false" aria-label="معاينة JSON"></textarea>
+                    <div class="button-group" style="margin-top: 10px; gap: 8px; flex-wrap: wrap;">
+                        <button class="btn-secondary" id="saveSelectedCloudFileBtn" type="button">حفظ الملف المحدد</button>
+                        <button class="btn-secondary" id="mergeSelectedCloudFileBtn" type="button">دمج الملف المحدد مع ملفي</button>
+                    </div>
+                    <details class="advanced-settings" style="margin-top: 14px;">
+                        <summary>إدارة المسؤول (Admin)</summary>
+                        <div class="help-text" style="font-size: 11px; margin: 8px 0 10px; color: var(--text-muted);">يتطلب مفتاح ADMIN_API_KEY على الخادم. يمكنك قفل أو حذف أي ملف JSON من جميع الأجهزة.</div>
+                        <div class="input-group">
+                            <label for="adminApiKeyInput">مفتاح المسؤول (Admin API Key)</label>
+                            <input type="password" id="adminApiKeyInput" placeholder="ADMIN_API_KEY من إعدادات الخادم">
+                        </div>
+                        <div class="button-group" style="margin-bottom: 10px; gap: 8px; flex-wrap: wrap;">
+                            <button class="btn-secondary" id="saveAdminKeyBtn" type="button">حفظ مفتاح المسؤول</button>
+                            <button class="btn-secondary" id="refreshAdminFilesBtn" type="button">تحديث قائمة الإدارة</button>
+                            <button class="btn-secondary" id="createSuperfileBtn" type="button">إنشاء/تحديث Superfile</button>
+                        </div>
+                        <div id="adminFilesList" class="shared-files-list" style="margin-top: 8px; max-height: 200px; overflow-y: auto; border-radius: 8px; padding: 8px;"></div>
+                    </details>
+                </div>
+            </div>
+
+            <div class="page-screen" data-page="translate">
+
+            <div class="section">
+                <div class="section-title">الترجمة اليدوية</div>
+                <div class="input-group">
+                    <label for="arabicInput">النص العربي</label>
+                    <textarea id="arabicInput" placeholder="اكتب الاسم العربي هنا..."></textarea>
+                </div>
+
+                <div class="quick-chip-list" id="quickNamesList">
+                    <button class="quick-chip" data-name="خليل">خليل</button>
+                    <button class="quick-chip" data-name="إبراهيم">إبراهيم</button>
+                    <button class="quick-chip" data-name="عبد الرحمن">عبد الرحمن</button>
+                    <button class="quick-chip" data-name="سناء">سناء</button>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-secondary" id="clearBtn" type="button">مسح</button>
+                    <button class="btn-primary" id="translateBtn" type="button">
+                        <span id="btnText">ترجمة</span>
+                        <span class="spinner" style="display: none;"></span>
+                    </button>
+                </div>
+
+                <div id="outputBox" class="output-box">
+                    <strong>النتيجة الإنجليزية</strong>
+                    <p id="translatedOutput"></p>
+                    <div class="button-group">
+                        <button class="btn-secondary" id="copyTranslationBtn" type="button">نسخ</button>
+                        <button class="btn-accent" id="saveTranlationBtn" type="button">حفظ الترجمة</button>
+                    </div>
+                </div>
+            </div>
+
+            </div>
+
+            <div class="page-screen" data-page="custom">
+
+            <div class="section">
+                <div class="section-title">الترجمات المخصصة</div>
+                <div class="input-group">
+                    <label for="customSearchInput">بحث في الترجمات المحفوظة</label>
+                    <input type="text" id="customSearchInput" placeholder="ابحث باسم عربي أو إنجليزي">
+                </div>
+
+                <div id="customTranslationsContainer">
+                    <p id="noCustomTranslations" style="color: #94a3b8; font-size: 12px; text-align: center; padding: 10px 0;">لا توجد ترجمات مخصصة حتى الآن</p>
+                    <div id="translationsList"></div>
+                </div>
+
+                <div class="input-group" style="margin-top: 10px;">
+                    <label for="editArabicText">نص عربي مخصص</label>
+                    <input type="text" id="editArabicText" placeholder="مثال: جهاد">
+                </div>
+
+                <div class="input-group">
+                    <label for="editEnglishText">الترجمة الإنجليزية</label>
+                    <input type="text" id="editEnglishText" placeholder="Example: Jihad">
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-secondary" id="clearCustomBtn" type="button">مسح الحقول</button>
+                    <button class="btn-primary" id="saveCustomBtn" type="button">إضافة / تحديث</button>
+                </div>
+            </div>
+
+            </div>
+
+            <div class="page-screen" data-page="settings">
+
+            <div class="section">
+                <div class="section-title">الإعدادات</div>
+                <div class="settings">
+                    <div class="checkbox-group">
+                        <label for="autoTranslateEnabled">تفعيل الترجمة التلقائية</label>
+                        <input type="checkbox" id="autoTranslateEnabled" checked>
+                    </div>
+                    <div class="checkbox-group">
+                        <label for="showNotifications">عرض تنبيهات الحالة</label>
+                        <input type="checkbox" id="showNotifications" checked>
+                    </div>
+                    <div class="checkbox-group">
+                        <label for="enableEnterNavigation">التنقل بواسطة Enter</label>
+                        <input type="checkbox" id="enableEnterNavigation" checked>
+                    </div>
+                </div>
+
+                <div class="section-title" style="margin-top: 16px;">الملف الشخصي والمزامنة</div>
+                <div class="settings">
+                    <div class="input-group">
+                        <label for="profileNameInput">اسم العرض (يمكن تغييره يدوياً)</label>
+                        <input type="text" id="profileNameInput" placeholder="أدخل اسم العرض الخاص بك هنا">
+                    </div>
+                    <div class="input-group">
+                        <label>البريد الإلكتروني المرتبط بالمستعرض</label>
+                        <div id="profileEmailLabel" class="readonly-field">جارٍ التحقق...</div>
+                    </div>
+                    <div class="input-group">
+                        <label>معرف المستخدم الثابت</label>
+                        <div id="profileOwnerKeyLabel" class="readonly-field">جارٍ التعيين...</div>
+                    </div>
+                    <div class="button-group" style="margin-top: 8px;">
+                        <button class="btn-secondary" id="refreshProfileBtn" type="button">تحديث من حساب المستعرض</button>
+                    </div>
+                    <div class="help-text" style="margin-top: 8px; font-size: 12px; opacity: 0.85; line-height: 1.4;">سيتم حفظ الترجمات المخصصة في التخزين السحابي المرتبط بخدمة التخزين الخاصة بك. إذا لم يتوفر البريد، سيستخدم المعرف العشوائي أو اسم العرض.</div>
+                </div>
+
+                <div class="button-group" style="margin-top: 12px;">
+                    <button class="btn-secondary" id="importBtn" type="button">استيراد</button>
+                    <button class="btn-primary" id="exportBtn" type="button">تصدير</button>
+                </div>
+
+                <div class="button-group" style="margin-top: 8px;">
+                    <button class="btn-secondary" id="shareCodeBtn" type="button" title="إنشاء رمز مشاركة">مشاركة</button>
+                </div>
+
+                <div class="button-group" style="margin-top: 8px;">
+                    <button class="btn-secondary" id="viewLogsBtn" type="button" style="width: 100%;">فتح صفحة السجلات</button>
+                </div>
+            </div>
+
+            </div>
+
+            <div class="version">الإصدار 1.1.0</div>
+        </div>
+    </div>
+
+    <!-- Share Code Modal -->
+    <div id="shareModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 id="shareModalTitle">مشاركة الترجمات</h3>
+                <button class="modal-close" onclick="closeShareModal()">×</button>
+            </div>
+
+            <div class="tab-buttons">
+                <button class="tab-button active" onclick="switchTab('generate')">إنشاء رمز</button>
+                <button class="tab-button" onclick="switchTab('import')">استيراد من رمز</button>
+            </div>
+
+            <!-- Generate Share Code Tab -->
+            <div id="generate-tab" class="tab-content active">
+                <label for="shareCodeDisplay">رمز المشاركة (انسخه وشاركه):</label>
+                <div class="input-group">
+                    <textarea id="shareCodeDisplay" readonly style="font-family: 'Courier New', monospace; font-size: 11px;"></textarea>
+                </div>
+                <button class="btn-primary" style="width: 100%;" onclick="copyShareCode()">📋 نسخ الرمز</button>
+            </div>
+
+            <!-- Import Share Code Tab -->
+            <div id="import-tab" class="tab-content">
+                <label for="shareCodeInput">الصق رمز المشاركة هنا:</label>
+                <div class="input-group">
+                    <textarea id="shareCodeInput" placeholder="الصق رمز المشاركة..."></textarea>
+                </div>
+                <button class="btn-primary" id="importShareCodeBtn" style="width: 100%;">استيراد</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>
